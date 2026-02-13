@@ -20,9 +20,15 @@ export type ChallengePayload = {
   message: WordFragment[];
 };
 
+export type CrewManifest = {
+  education?: string;
+  workExperience?: string;
+  skills?: string;
+  notableProjects?: string;
+  recentDeployment?: string;
+};
+
 export type VesselConfig = {
   authorizationCode: string;
-  crewManifest: {
-    education: string;
-  };
+  crewManifest: CrewManifest;
 };

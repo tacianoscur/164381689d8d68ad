@@ -6,8 +6,8 @@ const CREW_SUMMARY_MIN = 100;
 const CREW_SUMMARY_MAX = 250;
 
 /**
- * Handles challenges where NEON asks to "speak" or "transmit" a voice response.
- * Enforces length constraints: "exactly N" or "between X and Y characters" (max 256).
+ * Handles crew manifest and general speak/transmit checkpoints.
+ * Maps prompt keywords to crew manifest fields; enforces length constraints.
  */
 export class SpeakChallengeHandler {
   constructor(private readonly config: VesselConfig) {}
@@ -18,12 +18,15 @@ export class SpeakChallengeHandler {
   }
 
   buildResponse(sentence: string): SpeakTextResponse {
-    const isCrew = /crew|manifest|resume|summary|education/i.test(sentence);
-    const text = isCrew && this.config.crewManifest.education.trim()
-      ? this.config.crewManifest.education.trim()
-      : DEFAULT_SPEECH;
+    const isCrew =
+      /crew|manifest|resume|summary|education|deployment|experience|skills|projects/i.test(
+        sentence
+      );
+    const text = isCrew ? this.getCrewContent(sentence) : DEFAULT_SPEECH;
 
-    const exactMatch = sentence.match(/exactly\s+(\d+)\s+(?:\w+\s+)*characters/i);
+    const exactMatch = sentence.match(
+      /exactly\s+(\d+)\s+(?:\w+\s+)*characters/i
+    );
     if (exactMatch) {
       const n = Math.min(parseInt(exactMatch[1], 10), MAX_LENGTH);
       return {
@@ -52,6 +55,34 @@ export class SpeakChallengeHandler {
       type: "speak_text",
       text: text.length > MAX_LENGTH ? text.slice(0, MAX_LENGTH) : text,
     };
+  }
+
+  private getCrewContent(sentence: string): string {
+    const m = this.config.crewManifest;
+    if (
+      /recent\s+deployment|deployment/i.test(sentence) &&
+      m.recentDeployment?.trim()
+    )
+      return m.recentDeployment.trim();
+
+    if (
+      /work\s+experience|experience/i.test(sentence) &&
+      m.workExperience?.trim()
+    )
+      return m.workExperience.trim();
+
+    if (/skills/i.test(sentence) && m.skills?.trim()) return m.skills.trim();
+
+    if (
+      /notable\s+projects|projects/i.test(sentence) &&
+      m.notableProjects?.trim()
+    )
+      return m.notableProjects.trim();
+
+    if (/education/i.test(sentence) && m.education?.trim())
+      return m.education.trim();
+
+    return m.education?.trim() ?? m.workExperience?.trim() ?? DEFAULT_SPEECH;
   }
 
   private isKeypadPrompt(sentence: string): boolean {

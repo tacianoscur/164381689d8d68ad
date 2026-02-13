@@ -10,8 +10,8 @@ function connect() {
     console.log("Connected to NEON... 🚀");
   });
 
-  ws.on("message", (data) => {
-    handleMessage(ws, data.toString());
+  ws.on("message", async (data) => {
+    await handleMessage(ws, data.toString());
   });
 
   ws.on("close", () => {
