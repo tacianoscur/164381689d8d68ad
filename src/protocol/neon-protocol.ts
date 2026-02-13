@@ -46,7 +46,7 @@ export class NeonProtocol {
 
     const payload = data as ChallengePayload;
     const sentence = this.reconstructor.reconstruct(payload.message);
-    console.log("Reconstructed sentence: 🔍", sentence);
+    console.log("Reconstructed sentence: ", sentence);
 
     const response = await this.buildResponse(sentence);
     if (response) {
@@ -108,7 +108,7 @@ export class NeonProtocol {
   }
 
   private send(ws: WebSocket, payload: NeonResponse): void {
-    console.log("Sending response: 📤", JSON.stringify(payload));
+    console.log("Sending response: ", JSON.stringify(payload));
     ws.send(JSON.stringify(payload));
   }
 }

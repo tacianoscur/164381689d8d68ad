@@ -15,12 +15,13 @@ function connect() {
   });
 
   ws.on("close", () => {
-    console.log("Connection closed. Retrying... 🔄");
-    // setTimeout(connect, 2000);
+    console.log("Connection closed. Exiting... 🔚");
+    process.exit(0);
   });
 
   ws.on("error", (err) => {
     console.error("Socket error: 🚨", err);
+    process.exit(1);
   });
 }
 
