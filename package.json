@@ -1,0 +1,22 @@
+{
+  "name": "neon",
+  "version": "1.0.0",
+  "description": "Neon Health Vessel Connection",
+  "main": "index.js",
+  "scripts": {
+    "connect-neon-vessel": "ts-node src/index.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "ws": "^8.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "@types/ws": "^8.18.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
