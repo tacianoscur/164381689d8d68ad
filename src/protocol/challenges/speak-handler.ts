@@ -1,4 +1,5 @@
 import type { SpeakTextResponse, VesselConfig } from "../types";
+import { isCrewManifestPrompt } from "../crew-manifest-prompt";
 
 const DEFAULT_SPEECH = "Vessel authorized. Crew manifest transmitted.";
 const MAX_LENGTH = 256;
@@ -7,7 +8,7 @@ const CREW_SUMMARY_MAX = 250;
 
 /**
  * Handles crew manifest and general speak/transmit checkpoints.
- * Maps prompt keywords to crew manifest fields; enforces length constraints.
+ * NEON crew manifest messages always start with "Crew manifest continued." or "Crew manifest required."
  */
 export class SpeakChallengeHandler {
   constructor(private readonly config: VesselConfig) {}
@@ -18,10 +19,7 @@ export class SpeakChallengeHandler {
   }
 
   buildResponse(sentence: string): SpeakTextResponse {
-    const isCrew =
-      /crew|manifest|resume|summary|education|deployment|experience|skills|projects/i.test(
-        sentence
-      );
+    const isCrew = isCrewManifestPrompt(sentence);
     const text = isCrew ? this.getCrewContent(sentence) : DEFAULT_SPEECH;
 
     const exactMatch = sentence.match(

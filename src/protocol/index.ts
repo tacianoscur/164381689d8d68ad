@@ -9,8 +9,11 @@ export {
   KeypadChallengeHandler,
   MathChallengeHandler,
   KnowledgeArchiveHandler,
+  TransmissionVerificationHandler,
+  getCrewTopicFromSentence,
   SpeakChallengeHandler,
 } from "./challenges";
+export { InMemoryTransmissionHistory } from "./transmission-history";
 
 const protocol = new NeonProtocol(vesselConfig);
 

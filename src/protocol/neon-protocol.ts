@@ -1,12 +1,16 @@
 import type WebSocket from "ws";
-import type { ChallengePayload, NeonResponse, VesselConfig } from "./types";
+import type { ChallengePayload, NeonResponse, SpeakTextResponse, VesselConfig } from "./types";
 import { TransmissionReconstructor } from "./transmission";
+import { InMemoryTransmissionHistory } from "./transmission-history";
 import {
   KeypadChallengeHandler,
   MathChallengeHandler,
   KnowledgeArchiveHandler,
+  TransmissionVerificationHandler,
   SpeakChallengeHandler,
+  getCrewTopicFromSentence,
 } from "./challenges";
+import { isCrewManifestPrompt } from "./crew-manifest-prompt";
 
 /**
  * Orchestrates NEON authentication: reconstructs transmissions,
@@ -14,16 +18,22 @@ import {
  */
 export class NeonProtocol {
   private readonly reconstructor: TransmissionReconstructor;
+  private readonly transmissionHistory: InMemoryTransmissionHistory;
   private readonly keypadHandler: KeypadChallengeHandler;
   private readonly mathHandler: MathChallengeHandler;
   private readonly knowledgeArchiveHandler: KnowledgeArchiveHandler;
+  private readonly verificationHandler: TransmissionVerificationHandler;
   private readonly speakHandler: SpeakChallengeHandler;
 
   constructor(private readonly config: VesselConfig) {
     this.reconstructor = new TransmissionReconstructor();
+    this.transmissionHistory = new InMemoryTransmissionHistory();
     this.keypadHandler = new KeypadChallengeHandler(config);
     this.mathHandler = new MathChallengeHandler();
     this.knowledgeArchiveHandler = new KnowledgeArchiveHandler();
+    this.verificationHandler = new TransmissionVerificationHandler(
+      this.transmissionHistory
+    );
     this.speakHandler = new SpeakChallengeHandler(config);
   }
 
@@ -40,7 +50,20 @@ export class NeonProtocol {
 
     const response = await this.buildResponse(sentence);
     if (response) {
+      this.recordCrewTransmissionIfNeeded(sentence, response);
       this.send(ws, response);
+    }
+  }
+
+  private recordCrewTransmissionIfNeeded(
+    sentence: string,
+    response: NeonResponse
+  ): void {
+    if (response.type !== "speak_text") return;
+    if (!isCrewManifestPrompt(sentence)) return;
+    const topic = getCrewTopicFromSentence(sentence);
+    if (topic) {
+      this.transmissionHistory.record(topic, (response as SpeakTextResponse).text);
     }
   }
 
@@ -67,6 +90,12 @@ export class NeonProtocol {
       const response = await this.knowledgeArchiveHandler.buildResponse(
         sentence
       );
+      if (response) return response;
+    }
+
+    // (e) Transmission verification: Nth word of earlier transmission → speak_text
+    if (this.verificationHandler.canHandle(sentence)) {
+      const response = this.verificationHandler.buildResponse(sentence);
       if (response) return response;
     }
 

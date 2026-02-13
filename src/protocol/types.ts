@@ -32,3 +32,8 @@ export type VesselConfig = {
   authorizationCode: string;
   crewManifest: CrewManifest;
 };
+
+export type TransmissionHistory = {
+  record(topic: string, text: string): void;
+  get(topic: string): string | undefined;
+};
