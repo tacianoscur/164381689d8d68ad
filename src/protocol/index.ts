@@ -3,7 +3,6 @@ import { vesselConfig } from "../config";
 import { NeonProtocol } from "./neon-protocol";
 
 export type { NeonResponse, VesselConfig } from "./types";
-export { NeonProtocol } from "./neon-protocol";
 export { TransmissionReconstructor } from "./transmission";
 export {
   KeypadChallengeHandler,
